@@ -11,7 +11,7 @@ Please build this exactly to the following architectural and layout specificatio
   - `Variables`: Shows the raw math/state (e.g., `left=0, right=10, mid=5`).
   - `Teacher Text`: Explains exactly what the algorithm is doing at that exact moment in simple, plain English (e.g., "Let's check if 5 is the answer... Oh no, it's too small!").
 - **Visualization Area (Bottom):** The visual representation of the arrays, trees, or graphs.
-  - **Embedded Controls Bar (Top of Visualization Area):** Place the playback controls directly inside the top of the Visualization Area, right above the visual stage. Include buttons for "Start Learning!", "Pause/Resume", and "Stop & Reset", plus an "Animation Speed" slider (e.g., 100ms to 3000ms).
+  - **Embedded Controls Bar (Top of Visualization Area):** Place the playback controls directly inside the top of the Visualization Area, right above the visual stage. Include buttons for "Start Learning!", "Pause/Resume", and "Stop & Reset", plus an "Animation Latency" slider (e.g., 100ms to 3000ms).
   - *Critical CSS:* Give the `body` or this bottom container massive bottom padding (at least `120px`) and `overflow: auto` so mobile browser address bars do not cover the visualization. Use `flex-wrap` for elements so they don't break the page if the user inputs large arrays.
 
 ### 2. Execution & Technical Architecture
