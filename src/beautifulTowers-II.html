@@ -1,10 +1,9 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Beautiful Towers II — O(n) Monotonic Stack Visualizer</title>
+  <title>Beautiful Towers I &amp; II — O(n) Monotonic Stack Visualizer</title>
   <style>
     :root {
       --bg-main: #0f172a;
@@ -170,53 +169,7 @@
       color: #450a0a;
     }
 
-    /* 2. Controls Panel */
-    .controls-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .btn-group {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-
-    .speed-control {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      background: var(--bg-main);
-      padding: 8px 14px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-    }
-
-    .speed-control label {
-      font-size: 0.85rem;
-      color: var(--text-muted);
-      font-weight: 600;
-      white-space: nowrap;
-    }
-
-    .speed-control input[type="range"] {
-      width: 140px;
-      accent-color: var(--accent-blue);
-      cursor: pointer;
-    }
-
-    .speed-value {
-      font-family: 'Fira Code', monospace;
-      font-size: 0.85rem;
-      color: var(--accent-blue);
-      min-width: 60px;
-      text-align: right;
-    }
-
-    /* 3. Teacher's Blackboard */
+    /* 2. Teacher's Blackboard */
     .blackboard {
       background-color: var(--bg-board);
       border: 2px solid #2b4c3f;
@@ -275,16 +228,66 @@
       align-items: center;
     }
 
-    /* 4. Visualization Area */
+    /* 3. Visualization Area (with Embedded Controls Bar at Top) */
     .viz-container {
       background-color: var(--bg-panel);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 20px 20px 120px 20px; /* Extra bottom breathing room */
+      padding: 18px 20px 120px 20px; /* Extra bottom breathing room */
       overflow: auto;
       display: flex;
       flex-direction: column;
-      gap: 20px;
+      gap: 18px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    }
+
+    .viz-controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      background-color: rgba(15, 23, 42, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .speed-control {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--bg-panel);
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .speed-control label {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .speed-control input[type="range"] {
+      width: 135px;
+      accent-color: var(--accent-blue);
+      cursor: pointer;
+    }
+
+    .speed-value {
+      font-family: 'Fira Code', monospace;
+      font-size: 0.84rem;
+      color: var(--accent-blue);
+      min-width: 58px;
+      text-align: right;
     }
 
     .legend {
@@ -553,8 +556,8 @@
 <body>
   <div class="container">
     <header>
-      <h1>Beautiful Towers II — O(n) Monotonic Stack Visualizer</h1>
-      <p>LeetCode 2866 • The "Snowplow" Sweep: Left Pass + Right Pass − Peak</p>
+      <h1>Beautiful Towers I &amp; II — O(n) Monotonic Stack</h1>
+      <p>LeetCode 2865 / 2866 • The "Snowplow" Sweep: Left Pass + Right Pass − Peak</p>
     </header>
 
     <!-- 1. Configuration Panel -->
@@ -570,10 +573,26 @@
       </div>
     </section>
 
-    <!-- 2. Controls Panel -->
-    <section class="panel">
-      <div class="panel-title">2. Controls Panel</div>
-      <div class="controls-row">
+    <!-- 2. Teacher's Blackboard -->
+    <section class="blackboard">
+      <div class="blackboard-header">
+        <span>2. Teacher's Blackboard</span>
+        <span id="phasePill" class="phase-pill">Ready</span>
+      </div>
+      <div id="varsDisplay" class="vars-box">
+        heights = [6, 5, 3, 9, 2, 7] | runningSum = 0 | stack = [] | bestSum = 0
+      </div>
+      <div id="teacherText" class="teacher-text">
+        Welcome! Click "Start Learning!" below to watch the O(n) Monotonic Increasing Stack act like a snowplow: one sweep left-to-right for leftSums[], one sweep right-to-left for rightSums[], then combining them to find the optimal mountain peak.
+      </div>
+    </section>
+
+    <!-- 3. Visualization Area (with Embedded Controls Bar at Top) -->
+    <section class="viz-container">
+      <div class="panel-title" style="margin-bottom: 0;">3. Visualization Area — Snowplow Skyline &amp; Monotonic Stack</div>
+
+      <!-- Embedded Controls Bar -->
+      <div class="viz-controls-bar">
         <div class="btn-group">
           <button id="startBtn" class="btn-success">Start Learning!</button>
           <button id="pauseBtn" class="btn-warning" disabled>Pause</button>
@@ -585,25 +604,7 @@
           <span id="speedValue" class="speed-value">950 ms</span>
         </div>
       </div>
-    </section>
 
-    <!-- 3. Teacher's Blackboard -->
-    <section class="blackboard">
-      <div class="blackboard-header">
-        <span>3. Teacher's Blackboard</span>
-        <span id="phasePill" class="phase-pill">Ready</span>
-      </div>
-      <div id="varsDisplay" class="vars-box">
-        heights = [6, 5, 3, 9, 2, 7] | runningSum = 0 | stack = [] | bestSum = 0
-      </div>
-      <div id="teacherText" class="teacher-text">
-        Welcome! Instead of re-walking from every peak in O(n²), Beautiful Towers II uses a Monotonic Increasing Stack like a snowplow: one sweep left-to-right for leftSums[], one sweep right-to-left for rightSums[], then combines them in O(n). Click "Start Learning!" to watch.
-      </div>
-    </section>
-
-    <!-- 4. Visualization Area -->
-    <section class="viz-container">
-      <div class="panel-title">4. Visualization Area — Snowplow Skyline &amp; Monotonic Stack</div>
       <div class="legend">
         <div class="legend-item"><span class="swatch swatch-active"></span> Active Snowplow Tower</div>
         <div class="legend-item"><span class="swatch swatch-kept"></span> Flattened / Kept Bricks</div>
@@ -640,6 +641,7 @@
     let isRunning = false;
     let isPaused = false;
     let currentRunId = 0;
+    let currentPhaseLabel = 'Ready';
 
     // --- DOM Elements ---
     const heightsInput = document.getElementById('heightsInput');
@@ -699,6 +701,7 @@
     function updateBlackboard(varsStr, message, phase = 'Running') {
       varsDisplay.textContent = varsStr;
       teacherText.textContent = message;
+      currentPhaseLabel = phase;
       phasePill.textContent = phase;
     }
 
@@ -855,7 +858,7 @@
     }
 
     // --- Real O(n) Monotonic Stack Algorithm ---
-    async function runBeautifulTowersII(runId) {
+    async function runBeautifulTowers(runId) {
       const n = heights.length;
       const leftSums = Array(n).fill(null);
       const rightSums = Array(n).fill(null);
@@ -1034,14 +1037,14 @@
       if (!parsed) return;
       heights = parsed;
       heightsInput.value = heights.join(', ');
-      resetUI('Setup applied! Click "Start Learning!" to watch the O(n) monotonic stack snowplow sweeps.');
+      resetUI('Setup applied! Click "Start Learning!" below to watch the O(n) monotonic stack snowplow sweeps.');
     });
 
     randomBtn.addEventListener('click', () => {
       const len = Math.floor(Math.random() * 5) + 5; // 5 to 9 towers
       heights = Array.from({ length: len }, () => Math.floor(Math.random() * 11) + 2);
       heightsInput.value = heights.join(', ');
-      resetUI('Generated a fresh random skyline! Click "Start Learning!" to run Beautiful Towers II.');
+      resetUI('Generated a fresh random skyline! Click "Start Learning!" below to run the algorithm.');
     });
 
     startBtn.addEventListener('click', () => {
@@ -1056,14 +1059,14 @@
       pauseBtn.textContent = 'Pause';
       setControlsLocked(true);
 
-      runBeautifulTowersII(currentRunId);
+      runBeautifulTowers(currentRunId);
     });
 
     pauseBtn.addEventListener('click', () => {
       if (!isRunning) return;
       isPaused = !isPaused;
       pauseBtn.textContent = isPaused ? 'Resume' : 'Pause';
-      phasePill.textContent = isPaused ? 'Paused' : 'Running';
+      phasePill.textContent = isPaused ? 'Paused' : currentPhaseLabel;
     });
 
     resetBtn.addEventListener('click', () => {
@@ -1076,7 +1079,7 @@
     });
 
     // --- Initial Render ---
-    resetUI('Welcome! Click "Start Learning!" to watch the O(n) Monotonic Stack algorithm solve Beautiful Towers II.');
+    resetUI('Welcome! Click "Start Learning!" below to watch the O(n) Monotonic Stack algorithm solve Beautiful Towers I & II.');
   </script>
 </body>
 </html>
