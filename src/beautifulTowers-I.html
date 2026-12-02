@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Beautiful Towers I — Interactive Algorithm Visualizer</title>
+  <style>
+    :root {
+      --bg-main: #0f172a;
+      --bg-panel: #1e293b;
+      --bg-board: #0b1320;
+      --border: #334155;
+      --text-primary: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent-blue: #38bdf8;
+      --accent-gold: #fbbf24;
+      --accent-green: #34d399;
+      --accent-red: #f87171;
+      --accent-purple: #a78bfa;
+      --brick-kept: #3b82f6;
+      --brick-peak: #f59e0b;
+      --brick-shaved: rgba(248, 113, 113, 0.22);
+      --brick-shaved-border: #f87171;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-primary);
+      line-height: 1.5;
+      padding: 20px 16px 140px 16px; /* Critical bottom padding for mobile address bars */
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 4px;
+    }
+
+    header h1 {
+      font-size: 1.75rem;
+      font-weight: 800;
+      background: linear-gradient(90deg, var(--accent-blue), var(--accent-gold));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    header p {
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      margin-top: 4px;
+    }
+
+    .panel {
+      background-color: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 20px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    }
+
+    .panel-title {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    /* 1. Configuration Panel */
+    .config-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: flex-end;
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+      min-width: 240px;
+    }
+
+    .input-group label {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    input[type="text"] {
+      background-color: var(--bg-main);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-family: 'Fira Code', monospace;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input[type="text"]:focus {
+      border-color: var(--accent-blue);
+    }
+
+    input:disabled,
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    button {
+      padding: 10px 16px;
+      border-radius: 8px;
+      border: none;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: transform 0.1s ease, filter 0.2s ease;
+    }
+
+    button:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    button:hover:not(:disabled) {
+      filter: brightness(1.12);
+    }
+
+    .btn-primary {
+      background-color: var(--accent-blue);
+      color: #0f172a;
+    }
+
+    .btn-secondary {
+      background-color: #334155;
+      color: var(--text-primary);
+    }
+
+    .btn-success {
+      background-color: var(--accent-green);
+      color: #064e3b;
+    }
+
+    .btn-warning {
+      background-color: var(--accent-gold);
+      color: #451a03;
+    }
+
+    .btn-danger {
+      background-color: var(--accent-red);
+      color: #450a0a;
+    }
+
+    /* 2. Controls Panel */
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .speed-control {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--bg-main);
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .speed-control label {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .speed-control input[type="range"] {
+      width: 140px;
+      accent-color: var(--accent-blue);
+      cursor: pointer;
+    }
+
+    .speed-value {
+      font-family: 'Fira Code', monospace;
+      font-size: 0.85rem;
+      color: var(--accent-blue);
+      min-width: 60px;
+      text-align: right;
+    }
+
+    /* 3. Teacher's Blackboard */
+    .blackboard {
+      background-color: var(--bg-board);
+      border: 2px solid #2b4c3f;
+      border-radius: 12px;
+      padding: 18px 22px;
+      box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.6);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .blackboard-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px dashed #2b4c3f;
+      padding-bottom: 8px;
+    }
+
+    .blackboard-header span {
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent-green);
+      font-weight: 700;
+    }
+
+    .vars-box {
+      background-color: rgba(15, 23, 42, 0.85);
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-family: 'Fira Code', 'Courier New', monospace;
+      font-size: 0.9rem;
+      color: var(--accent-gold);
+      word-break: break-word;
+    }
+
+    .teacher-text {
+      font-size: 1.05rem;
+      color: #e2e8f0;
+      min-height: 54px;
+      display: flex;
+      align-items: center;
+    }
+
+    /* 4. Visualization Area */
+    .viz-container {
+      background-color: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px 20px 120px 20px; /* Extra bottom breathing room */
+      overflow: auto;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 20px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .swatch {
+      width: 14px;
+      height: 14px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+
+    .swatch-peak { background: var(--brick-peak); }
+    .swatch-kept { background: var(--brick-kept); }
+    .swatch-shaved {
+      background: var(--brick-shaved);
+      border: 1px dashed var(--brick-shaved-border);
+    }
+    .swatch-active {
+      background: transparent;
+      border: 2px solid var(--accent-green);
+    }
+
+    .towers-stage {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 16px;
+      min-height: 280px;
+      padding: 28px 10px 12px 10px;
+      background: radial-gradient(circle at bottom, rgba(56, 189, 248, 0.06), transparent 70%);
+      border-radius: 10px;
+      border-bottom: 3px solid #475569;
+    }
+
+    .tower-slot {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 68px;
+      position: relative;
+      transition: transform 0.25s ease;
+    }
+
+    .tower-slot.is-scanning {
+      transform: translateY(-6px);
+    }
+
+    .tower-badge {
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+      min-height: 20px;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .badge-peak {
+      background: var(--accent-gold);
+      color: #451a03;
+    }
+
+    .badge-scan {
+      background: var(--accent-green);
+      color: #064e3b;
+    }
+
+    .tower-bar-wrapper {
+      width: 48px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      border-radius: 6px 6px 2px 2px;
+      overflow: hidden;
+      transition: box-shadow 0.2s ease;
+    }
+
+    .tower-slot.is-scanning .tower-bar-wrapper {
+      box-shadow: 0 0 0 3px var(--accent-green), 0 0 18px rgba(52, 211, 153, 0.45);
+    }
+
+    .tower-slot.is-peak .tower-bar-wrapper {
+      box-shadow: 0 0 0 3px var(--accent-gold), 0 0 18px rgba(251, 191, 36, 0.4);
+    }
+
+    .shaved-part {
+      width: 100%;
+      background: repeating-linear-gradient(
+        45deg,
+        rgba(248, 113, 113, 0.22),
+        rgba(248, 113, 113, 0.22) 6px,
+        rgba(248, 113, 113, 0.08) 6px,
+        rgba(248, 113, 113, 0.08) 12px
+      );
+      border: 1px dashed var(--brick-shaved-border);
+      border-bottom: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #fca5a5;
+      transition: height 0.3s ease;
+    }
+
+    .kept-part {
+      width: 100%;
+      background: linear-gradient(180deg, #60a5fa, var(--brick-kept));
+      border-top: 2px solid rgba(255, 255, 255, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: #ffffff;
+      transition: height 0.3s ease, background 0.3s ease;
+    }
+
+    .tower-slot.is-peak .kept-part {
+      background: linear-gradient(180deg, #fcd34d, var(--brick-peak));
+      color: #451a03;
+    }
+
+    .tower-slot.is-winner .kept-part {
+      background: linear-gradient(180deg, #6ee7b7, var(--accent-green));
+      color: #064e3b;
+    }
+
+    .tower-meta {
+      margin-top: 8px;
+      text-align: center;
+      font-family: 'Fira Code', monospace;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .tower-meta strong {
+      color: var(--text-primary);
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Beautiful Towers I — Sculpting the Skyline</h1>
+      <p>LeetCode 2865 • Test every peak and chisel outward using the "Low Ceiling" greedy rule</p>
+    </header>
+
+    <!-- 1. Configuration Panel -->
+    <section class="panel">
+      <div class="panel-title">1. Configuration Panel</div>
+      <div class="config-row">
+        <div class="input-group">
+          <label for="heightsInput">Tower Heights (comma-separated positive integers, max 15):</label>
+          <input type="text" id="heightsInput" value="6, 5, 3, 9, 2, 7" />
+        </div>
+        <button id="applyBtn" class="btn-primary">Apply Setup</button>
+        <button id="randomBtn" class="btn-secondary">Randomize!</button>
+      </div>
+    </section>
+
+    <!-- 2. Controls Panel -->
+    <section class="panel">
+      <div class="panel-title">2. Controls Panel</div>
+      <div class="controls-row">
+        <div class="btn-group">
+          <button id="startBtn" class="btn-success">Start Learning!</button>
+          <button id="pauseBtn" class="btn-warning" disabled>Pause</button>
+          <button id="resetBtn" class="btn-danger">Stop &amp; Reset</button>
+        </div>
+        <div class="speed-control">
+          <label for="speedSlider">Animation Speed:</label>
+          <input type="range" id="speedSlider" min="100" max="3000" step="50" value="900" />
+          <span id="speedValue" class="speed-value">900 ms</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Teacher's Blackboard -->
+    <section class="blackboard">
+      <div class="blackboard-header">
+        <span>3. Teacher's Blackboard</span>
+        <span id="statusBadge" style="color: #94a3b8;">Ready</span>
+      </div>
+      <div id="varsDisplay" class="vars-box">
+        heights = [6, 5, 3, 9, 2, 7] | peak = - | ceiling = - | currentSum = 0 | bestSum = 0
+      </div>
+      <div id="teacherText" class="teacher-text">
+        Welcome! Click "Start Learning!" to test each tower as the mountain peak and watch how the lowest tower seen so far acts as a ceiling for every tower beyond it.
+      </div>
+    </section>
+
+    <!-- 4. Visualization Area -->
+    <section class="viz-container">
+      <div class="panel-title">4. Visualization Area — Brick Towers &amp; Chisel</div>
+      <div class="legend">
+        <div class="legend-item"><span class="swatch swatch-peak"></span> Active Peak</div>
+        <div class="legend-item"><span class="swatch swatch-kept"></span> Kept Bricks</div>
+        <div class="legend-item"><span class="swatch swatch-shaved"></span> Shaved / Chiseled Bricks</div>
+        <div class="legend-item"><span class="swatch swatch-active"></span> Currently Scanning</div>
+      </div>
+      <div id="towersStage" class="towers-stage"></div>
+    </section>
+  </div>
+
+  <script>
+    // --- Global State ---
+    let heights = [6, 5, 3, 9, 2, 7];
+    let isRunning = false;
+    let isPaused = false;
+    let currentRunId = 0;
+
+    // --- DOM Elements ---
+    const heightsInput = document.getElementById('heightsInput');
+    const applyBtn = document.getElementById('applyBtn');
+    const randomBtn = document.getElementById('randomBtn');
+    const startBtn = document.getElementById('startBtn');
+    const pauseBtn = document.getElementById('pauseBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const speedSlider = document.getElementById('speedSlider');
+    const speedValue = document.getElementById('speedValue');
+    const varsDisplay = document.getElementById('varsDisplay');
+    const teacherText = document.getElementById('teacherText');
+    const statusBadge = document.getElementById('statusBadge');
+    const towersStage = document.getElementById('towersStage');
+
+    // --- Speed Slider ---
+    speedSlider.addEventListener('input', () => {
+      speedValue.textContent = `${speedSlider.value} ms`;
+    });
+
+    // --- Async Sleep with Pause & Safe Reset ---
+    async function sleep(runId) {
+      const delay = parseInt(speedSlider.value, 10);
+      let elapsed = 0;
+      const step = 50;
+
+      while (elapsed < delay) {
+        if (!isRunning || currentRunId !== runId) return;
+        while (isPaused) {
+          if (!isRunning || currentRunId !== runId) return;
+          await new Promise(resolve => setTimeout(resolve, 100));
+        }
+        await new Promise(resolve => setTimeout(resolve, Math.min(step, delay - elapsed)));
+        elapsed += step;
+      }
+
+      while (isPaused) {
+        if (!isRunning || currentRunId !== runId) return;
+        await new Promise(resolve => setTimeout(resolve, 100));
+      }
+    }
+
+    // --- State Locking ---
+    function setControlsLocked(locked) {
+      heightsInput.disabled = locked;
+      applyBtn.disabled = locked;
+      randomBtn.disabled = locked;
+      startBtn.disabled = locked;
+      pauseBtn.disabled = !locked;
+    }
+
+    // --- Blackboard Updater ---
+    function updateBlackboard(varsStr, message, status = 'Running') {
+      varsDisplay.textContent = varsStr;
+      teacherText.textContent = message;
+      statusBadge.textContent = status;
+      statusBadge.style.color =
+        status === 'Completed' ? '#34d399' :
+        status === 'Paused' ? '#fbbf24' :
+        status === 'Running' ? '#38bdf8' : '#94a3b8';
+    }
+
+    // --- Render Towers ---
+    function renderTowers({
+      sculpted = heights,
+      peakIdx = -1,
+      scanIdx = -1,
+      isWinner = false
+    } = {}) {
+      towersStage.innerHTML = '';
+      const maxH = Math.max(...heights, 1);
+      const maxBarPx = 200;
+
+      heights.forEach((origH, i) => {
+        const keptH = sculpted[i];
+        const shavedH = origH - keptH;
+
+        const keptPx = Math.max(20, Math.round((keptH / maxH) * maxBarPx));
+        const shavedPx = shavedH > 0 ? Math.max(18, Math.round((shavedH / maxH) * maxBarPx)) : 0;
+
+        const slot = document.createElement('div');
+        slot.className = 'tower-slot';
+        if (i === peakIdx) slot.classList.add('is-peak');
+        if (i === scanIdx) slot.classList.add('is-scanning');
+        if (isWinner && i !== peakIdx) slot.classList.add('is-winner');
+
+        const badge = document.createElement('div');
+        badge.className = 'tower-badge';
+        if (i === peakIdx) {
+          badge.classList.add('badge-peak');
+          badge.textContent = isWinner ? 'BEST PEAK' : 'PEAK';
+        } else if (i === scanIdx) {
+          badge.classList.add('badge-scan');
+          badge.textContent = 'CHISEL';
+        }
+
+        const wrapper = document.createElement('div');
+        wrapper.className = 'tower-bar-wrapper';
+
+        if (shavedH > 0) {
+          const shavedDiv = document.createElement('div');
+          shavedDiv.className = 'shaved-part';
+          shavedDiv.style.height = `${shavedPx}px`;
+          shavedDiv.textContent = `-${shavedH}`;
+          wrapper.appendChild(shavedDiv);
+        }
+
+        const keptDiv = document.createElement('div');
+        keptDiv.className = 'kept-part';
+        keptDiv.style.height = `${keptPx}px`;
+        keptDiv.textContent = keptH;
+        wrapper.appendChild(keptDiv);
+
+        const meta = document.createElement('div');
+        meta.className = 'tower-meta';
+        meta.innerHTML = `<strong>idx ${i}</strong>orig: ${origH}`;
+
+        slot.appendChild(badge);
+        slot.appendChild(wrapper);
+        slot.appendChild(meta);
+        towersStage.appendChild(slot);
+      });
+    }
+
+    // --- Parse User Input ---
+    function parseHeightsInput() {
+      const raw = heightsInput.value
+        .split(',')
+        .map(s => parseInt(s.trim(), 10))
+        .filter(n => !Number.isNaN(n) && n > 0 && n <= 99);
+
+      if (raw.length === 0) {
+        alert('Please enter at least one positive integer (1–99), separated by commas.');
+        return null;
+      }
+      return raw.slice(0, 15);
+    }
+
+    // --- Real Algorithm with Woven UI Updates ---
+    async function runBeautifulTowers(runId) {
+      const n = heights.length;
+      let bestSum = 0;
+      let bestPeak = -1;
+      let bestSculpted = [...heights];
+
+      for (let peak = 0; peak < n; peak++) {
+        if (!isRunning || currentRunId !== runId) return;
+
+        const sculpted = [...heights];
+        let currentSum = heights[peak];
+        let ceiling = heights[peak];
+
+        renderTowers({ sculpted, peakIdx: peak, scanIdx: -1 });
+        updateBlackboard(
+          `peak=${peak} (h=${heights[peak]}) | dir=START | ceiling=${ceiling} | currentSum=${currentSum} | bestSum=${bestSum}`,
+          `Testing index ${peak} (height ${heights[peak]}) as our mountain summit. We keep the peak at full height and prepare to walk downhill to the left.`
+        );
+        await sleep(runId);
+        if (!isRunning || currentRunId !== runId) return;
+
+        // Walk Left from Peak
+        for (let left = peak - 1; left >= 0; left--) {
+          const orig = heights[left];
+          let explanation = '';
+
+          if (orig > ceiling) {
+            const shaved = orig - ceiling;
+            sculpted[left] = ceiling;
+            explanation = `Walking LEFT to index ${left}: original height ${orig} exceeds our ceiling of ${ceiling}. We chisel off ${shaved} bricks so the mountain never rises again!`;
+          } else {
+            ceiling = orig;
+            sculpted[left] = orig;
+            explanation = `Walking LEFT to index ${left}: original height ${orig} is within the ceiling. No bricks shaved, and our new lower ceiling becomes ${ceiling}.`;
+          }
+
+          currentSum += ceiling;
+          renderTowers({ sculpted, peakIdx: peak, scanIdx: left });
+          updateBlackboard(
+            `peak=${peak} | dir=LEFT (idx=${left}) | ceiling=${ceiling} | currentSum=${currentSum} | bestSum=${bestSum}`,
+            explanation
+          );
+          await sleep(runId);
+          if (!isRunning || currentRunId !== runId) return;
+        }
+
+        // Walk Right from Peak
+        ceiling = heights[peak];
+        for (let right = peak + 1; right < n; right++) {
+          const orig = heights[right];
+          let explanation = '';
+
+          if (orig > ceiling) {
+            const shaved = orig - ceiling;
+            sculpted[right] = ceiling;
+            explanation = `Walking RIGHT to index ${right}: original height ${orig} exceeds our ceiling of ${ceiling}. We chisel off ${shaved} bricks to keep the slope downhill!`;
+          } else {
+            ceiling = orig;
+            sculpted[right] = orig;
+            explanation = `Walking RIGHT to index ${right}: original height ${orig} fits under the ceiling. No bricks shaved, and our new lower ceiling becomes ${ceiling}.`;
+          }
+
+          currentSum += ceiling;
+          renderTowers({ sculpted, peakIdx: peak, scanIdx: right });
+          updateBlackboard(
+            `peak=${peak} | dir=RIGHT (idx=${right}) | ceiling=${ceiling} | currentSum=${currentSum} | bestSum=${bestSum}`,
+            explanation
+          );
+          await sleep(runId);
+          if (!isRunning || currentRunId !== runId) return;
+        }
+
+        // Compare with Best Sum
+        let summaryMsg = '';
+        if (currentSum > bestSum) {
+          bestSum = currentSum;
+          bestPeak = peak;
+          bestSculpted = [...sculpted];
+          summaryMsg = `New record! Peaking at index ${peak} gives a mountain sum of ${currentSum} (beats previous best).`;
+        } else {
+          summaryMsg = `Peaking at index ${peak} gives a sum of ${currentSum}, which does not beat our best sum of ${bestSum}.`;
+        }
+
+        renderTowers({ sculpted, peakIdx: peak, scanIdx: -1 });
+        updateBlackboard(
+          `peak=${peak} DONE | currentSum=${currentSum} | bestSum=${bestSum} (at peak=${bestPeak})`,
+          summaryMsg
+        );
+        await sleep(runId);
+        if (!isRunning || currentRunId !== runId) return;
+      }
+
+      // Final Winning Display
+      isRunning = false;
+      isPaused = false;
+      pauseBtn.textContent = 'Pause';
+      setControlsLocked(false);
+
+      renderTowers({ sculpted: bestSculpted, peakIdx: bestPeak, scanIdx: -1, isWinner: true });
+      updateBlackboard(
+        `DONE! | bestPeak=${bestPeak} | bestSum=${bestSum} | mountain=[${bestSculpted.join(', ')}]`,
+        `Algorithm complete! The optimal mountain peaks at index ${bestPeak} with a maximum total height of ${bestSum} bricks.`,
+        'Completed'
+      );
+    }
+
+    // --- Button Event Listeners ---
+    applyBtn.addEventListener('click', () => {
+      const parsed = parseHeightsInput();
+      if (!parsed) return;
+      heights = parsed;
+      heightsInput.value = heights.join(', ');
+      renderTowers({ sculpted: heights });
+      updateBlackboard(
+        `heights = [${heights.join(', ')}] | peak = - | ceiling = - | currentSum = 0 | bestSum = 0`,
+        'Setup applied! Click "Start Learning!" to begin sculpting the skyline.',
+        'Ready'
+      );
+    });
+
+    randomBtn.addEventListener('click', () => {
+      const len = Math.floor(Math.random() * 5) + 5; // 5 to 9 towers
+      heights = Array.from({ length: len }, () => Math.floor(Math.random() * 11) + 2);
+      heightsInput.value = heights.join(', ');
+      renderTowers({ sculpted: heights });
+      updateBlackboard(
+        `heights = [${heights.join(', ')}] | peak = - | ceiling = - | currentSum = 0 | bestSum = 0`,
+        'Generated a fresh random skyline! Click "Start Learning!" to see the algorithm find the best peak.',
+        'Ready'
+      );
+    });
+
+    startBtn.addEventListener('click', () => {
+      const parsed = parseHeightsInput();
+      if (!parsed) return;
+      heights = parsed;
+      heightsInput.value = heights.join(', ');
+
+      currentRunId++;
+      isRunning = true;
+      isPaused = false;
+      pauseBtn.textContent = 'Pause';
+      setControlsLocked(true);
+
+      runBeautifulTowers(currentRunId);
+    });
+
+    pauseBtn.addEventListener('click', () => {
+      if (!isRunning) return;
+      isPaused = !isPaused;
+      pauseBtn.textContent = isPaused ? 'Resume' : 'Pause';
+      statusBadge.textContent = isPaused ? 'Paused' : 'Running';
+      statusBadge.style.color = isPaused ? '#fbbf24' : '#38bdf8';
+    });
+
+    resetBtn.addEventListener('click', () => {
+      currentRunId++;
+      isRunning = false;
+      isPaused = false;
+      pauseBtn.textContent = 'Pause';
+      setControlsLocked(false);
+      renderTowers({ sculpted: heights });
+      updateBlackboard(
+        `heights = [${heights.join(', ')}] | peak = - | ceiling = - | currentSum = 0 | bestSum = 0`,
+        'Reset complete. Adjust the tower heights or click "Start Learning!" to run again.',
+        'Ready'
+      );
+    });
+
+    // --- Initial Render ---
+    renderTowers({ sculpted: heights });
+  </script>
+</body>
+</html>
