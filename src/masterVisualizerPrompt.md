@@ -5,14 +5,19 @@ Act as an Expert Frontend Developer and Computer Science Educator. I want you to
 
 Please build this exactly to the following architectural and layout specifications:
 
-### 1. Layout & UI Structure (Top to Bottom)
-- **Configuration Panel (Top):** Inputs for the user to change the problem variables (e.g., arrays, target numbers). Include an "Apply Setup" button and a "Randomize!" button.
-- **Teacher's Blackboard (Middle):** A large, visually distinct box that acts as an educator. It must have two text areas:
-  - `Variables`: Shows the raw math/state (e.g., `left=0, right=10, mid=5`).
-  - `Teacher Text`: Explains exactly what the algorithm is doing at that exact moment in simple, plain English (e.g., "Let's check if 5 is the answer... Oh no, it's too small!").
-- **Visualization Area (Bottom):** The visual representation of the arrays, trees, or graphs.
-  - **Embedded Controls Bar (Top of Visualization Area):** Place the playback controls directly inside the top of the Visualization Area, right above the visual stage. Include buttons for "Start Learning!", "Pause/Resume", and "Stop & Reset", plus an "Animation Latency" slider (e.g., 100ms to 3000ms).
-  - *Critical CSS:* Give the `body` or this bottom container massive bottom padding (at least `120px`) and `overflow: auto` so mobile browser address bars do not cover the visualization. Use `flex-wrap` for elements so they don't break the page if the user inputs large arrays.
+### 1. Layout & UI Structure (Two-Column Workspace)
+Use a responsive two-column desktop layout (Left Column: Configuration + Visualization Area; Right Column: Sticky Vertical Teacher's Blackboard) that stacks cleanly into a single column on narrow/mobile screens.
+
+- **Left Column (Main Stage):**
+  - **Configuration Panel (Top):** Inputs for the user to change the problem variables (e.g., arrays, target numbers). Include an "Apply Setup" button and a "Randomize!" button.
+  - **Visualization Area (Bottom):** The visual representation of the arrays, trees, or graphs.
+    - **Embedded Controls Bar (Top of Visualization Area):** Place the playback controls directly inside the top of the Visualization Area, right above the visual stage. Include buttons for "Start Learning!", "Pause/Resume", and "Stop & Reset", plus an "Animation Latency" slider (e.g., 100ms to 3000ms).
+    - *Critical CSS:* Give the `body` or bottom container massive bottom padding (at least `120px`) and `overflow: auto` so mobile browser address bars do not cover the visualization. Use `flex-wrap` for elements so they don't break the page if the user inputs large arrays.
+
+- **Right Column — Teacher's Blackboard (Vertical Chat Interface):**
+  - A tall, visually distinct, sticky panel (`position: sticky`) on the right side that acts as a live educator.
+  - **Pinned `Variables` Header (Top of Blackboard):** A fixed, non-scrolling box showing the live raw math/state (e.g., `left=0, right=10, mid=5`) plus a live step counter.
+  - **Scrollable `Teacher Chat Log` (Body of Blackboard):** Instead of overwriting previous explanations, append each step as a new chat message bubble one after the other so the user can scroll back and review earlier decisions. Include a color-coded action badge (e.g., `INIT`, `PUSH`, `POP`, `WAIT`, `DONE`) and step number on each bubble, highlight the latest message, and auto-scroll to the bottom as new messages arrive. Clear the chat log on "Start" or "Reset".
 
 ### 2. Execution & Technical Architecture
 - **Single File:** All HTML, CSS, and JS must be in one file. Do not use external libraries (no React, no D3). Use standard DOM manipulation.
