@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LC 2434: Robot String Visualizer — O(N) Stack + Crystal Ball</title>
+  <style>
+    :root {
+      --bg-main: #0f172a;
+      --bg-panel: #1e293b;
+      --bg-card: #0b1220;
+      --border: #334155;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent-blue: #38bdf8;
+      --accent-purple: #a78bfa;
+      --accent-green: #4ade80;
+      --accent-amber: #fbbf24;
+      --accent-red: #f87171;
+      --blackboard-bg: #111c17;
+      --blackboard-border: #2f5241;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      line-height: 1.5;
+      padding: 20px 16px 140px 16px; /* Critical massive bottom padding for mobile address bars */
+      overflow: auto;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 4px;
+    }
+
+    header h1 {
+      font-size: 1.65rem;
+      font-weight: 700;
+      color: var(--accent-blue);
+      letter-spacing: -0.02em;
+    }
+
+    header p {
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      margin-top: 4px;
+    }
+
+    /* 1. Configuration Panel */
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    }
+
+    .panel-title {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+      font-weight: 700;
+    }
+
+    .config-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .input-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      min-width: 240px;
+    }
+
+    .input-group label {
+      font-weight: 600;
+      font-size: 0.95rem;
+      white-space: nowrap;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-family: 'Fira Code', 'Consolas', monospace;
+      font-size: 1rem;
+      letter-spacing: 0.08em;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input[type="text"]:focus {
+      border-color: var(--accent-blue);
+    }
+
+    input[type="text"]:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    button {
+      padding: 10px 16px;
+      border-radius: 8px;
+      border: none;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: transform 0.1s, opacity 0.2s, background-color 0.2s;
+      color: #0f172a;
+    }
+
+    button:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary { background: var(--accent-blue); }
+    .btn-primary:hover:not(:disabled) { background: #7dd3fc; }
+
+    .btn-secondary { background: var(--accent-purple); }
+    .btn-secondary:hover:not(:disabled) { background: #c4b5fd; }
+
+    .btn-success { background: var(--accent-green); }
+    .btn-success:hover:not(:disabled) { background: #86efac; }
+
+    .btn-warning { background: var(--accent-amber); }
+    .btn-warning:hover:not(:disabled) { background: #fcd34d; }
+
+    .btn-danger { background: var(--accent-red); color: #fff; }
+    .btn-danger:hover:not(:disabled) { background: #fca5a5; color: #0f172a; }
+
+    /* 2. Teacher's Blackboard */
+    .blackboard {
+      background: var(--blackboard-bg);
+      border: 2px solid var(--blackboard-border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.45), 0 8px 24px rgba(0, 0, 0, 0.25);
+    }
+
+    .blackboard-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .blackboard-header span {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #86efac;
+      font-weight: 700;
+    }
+
+    .vars-box {
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(134, 239, 172, 0.25);
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-family: 'Fira Code', 'Consolas', monospace;
+      font-size: 0.9rem;
+      color: var(--accent-amber);
+      margin-bottom: 12px;
+      word-break: break-word;
+    }
+
+    .teacher-text {
+      font-size: 1.05rem;
+      color: #ecfdf5;
+      min-height: 54px;
+      display: flex;
+      align-items: center;
+    }
+
+    /* 3. Visualization Area */
+    .viz-panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px 28px 20px;
+      overflow: auto;
+    }
+
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 16px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .control-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .slider-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    .slider-group input[type="range"] {
+      accent-color: var(--accent-blue);
+      cursor: pointer;
+    }
+
+    .speed-val {
+      font-family: 'Fira Code', monospace;
+      color: var(--accent-blue);
+      min-width: 60px;
+      text-align: right;
+    }
+
+    /* Visual Stage */
+    .stage-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .zone {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+
+    .zone-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .plate-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      min-height: 50px;
+      align-items: center;
+    }
+
+    .plate {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Fira Code', monospace;
+      font-size: 1.15rem;
+      font-weight: 700;
+      border: 2px solid var(--border);
+      background: #1e293b;
+      color: var(--text-main);
+      transition: all 0.25s ease;
+      position: relative;
+    }
+
+    .plate.active {
+      border-color: var(--accent-amber);
+      background: rgba(251, 191, 36, 0.2);
+      color: var(--accent-amber);
+      transform: scale(1.12);
+      box-shadow: 0 0 14px rgba(251, 191, 36, 0.45);
+    }
+
+    .plate.processed {
+      opacity: 0.25;
+      border-style: dashed;
+    }
+
+    .plate.paper-plate {
+      border-radius: 8px;
+      border-color: var(--accent-green);
+      background: rgba(74, 222, 128, 0.15);
+      color: var(--accent-green);
+    }
+
+    /* Middle Split: Stack + Crystal Ball */
+    .split-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+
+    .stack-zone {
+      flex: 1;
+      min-width: 240px;
+    }
+
+    .crystal-zone {
+      flex: 2;
+      min-width: 280px;
+    }
+
+    .stack-container {
+      display: flex;
+      flex-direction: column-reverse;
+      align-items: center;
+      gap: 6px;
+      min-height: 150px;
+      padding: 12px;
+      border: 2px dashed #475569;
+      border-top: none;
+      border-radius: 0 0 12px 12px;
+      background: rgba(15, 23, 42, 0.6);
+    }
+
+    .stack-item {
+      width: 120px;
+      height: 36px;
+      border-radius: 6px;
+      background: #312e81;
+      border: 2px solid var(--accent-purple);
+      color: #e0e7ff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Fira Code', monospace;
+      font-weight: 700;
+      font-size: 1.05rem;
+      transition: all 0.25s ease;
+    }
+
+    .stack-item.top-plate {
+      border-color: var(--accent-blue);
+      background: rgba(56, 189, 248, 0.25);
+      color: #fff;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.4);
+    }
+
+    .stack-item.popping {
+      border-color: var(--accent-green);
+      background: rgba(74, 222, 128, 0.3);
+      transform: translateY(-6px);
+    }
+
+    .freq-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .freq-cell {
+      width: 44px;
+      padding: 6px 4px;
+      border-radius: 6px;
+      background: #1e293b;
+      border: 1px solid var(--border);
+      text-align: center;
+      font-family: 'Fira Code', monospace;
+      transition: all 0.2s ease;
+    }
+
+    .freq-cell .f-char {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .freq-cell .f-count {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .freq-cell.zero {
+      opacity: 0.3;
+    }
+
+    .freq-cell.min-target {
+      border-color: var(--accent-amber);
+      background: rgba(251, 191, 36, 0.2);
+      box-shadow: 0 0 12px rgba(251, 191, 36, 0.35);
+    }
+
+    .freq-cell.min-target .f-char,
+    .freq-cell.min-target .f-count {
+      color: var(--accent-amber);
+    }
+
+    .empty-hint {
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      font-style: italic;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>LC 2434: Using a Robot to Print the Lexicographically Smallest String</h1>
+      <p>O(N) Greedy + Stack + Frequency Array ("The Diner Conveyor Belt &amp; Crystal Ball")</p>
+    </header>
+
+    <!-- 1. CONFIGURATION PANEL -->
+    <section class="panel">
+      <div class="panel-title">1. Configuration Panel</div>
+      <div class="config-row">
+        <div class="input-group">
+          <label for="stringInput">Conveyor Belt (s):</label>
+          <input type="text" id="stringInput" value="bdda" maxlength="25" placeholder="e.g. bdda or bydizfve" />
+        </div>
+        <button id="applyBtn" class="btn-primary">Apply Setup</button>
+        <button id="randomBtn" class="btn-secondary">Randomize!</button>
+      </div>
+    </section>
+
+    <!-- 2. TEACHER'S BLACKBOARD -->
+    <section class="blackboard">
+      <div class="blackboard-header">
+        <span>2. Teacher's Blackboard</span>
+      </div>
+      <div id="variablesDisplay" class="vars-box">
+        i = - | char = - | min_char = 'a' | stack.top() = empty | paper = ""
+      </div>
+      <div id="teacherText" class="teacher-text">
+        Welcome to the Diner! Click "Start Learning!" below to watch the robot use its Stack and Crystal Ball to print the smallest possible word.
+      </div>
+    </section>
+
+    <!-- 3. VISUALIZATION AREA -->
+    <section class="viz-panel">
+      <div class="controls-bar">
+        <div class="control-buttons">
+          <button id="startBtn" class="btn-success">Start Learning!</button>
+          <button id="pauseBtn" class="btn-warning" disabled>Pause</button>
+          <button id="resetBtn" class="btn-danger">Stop &amp; Reset</button>
+        </div>
+        <div class="slider-group">
+          <label for="speedSlider">Animation Latency:</label>
+          <input type="range" id="speedSlider" min="100" max="3000" step="100" value="900" />
+          <span id="speedValue" class="speed-val">900 ms</span>
+        </div>
+      </div>
+
+      <div class="stage-grid">
+        <!-- Conveyor Belt -->
+        <div class="zone">
+          <div class="zone-title">
+            <span>Conveyor Belt (Input String s)</span>
+            <span id="beltStatus">Ready</span>
+          </div>
+          <div id="beltContainer" class="plate-row"></div>
+        </div>
+
+        <!-- Middle Split: Stack + Crystal Ball -->
+        <div class="split-row">
+          <div class="zone stack-zone">
+            <div class="zone-title">
+              <span>Plate Dispenser (Stack t)</span>
+              <span>LIFO (Top = Next Out)</span>
+            </div>
+            <div id="stackContainer" class="stack-container">
+              <span class="empty-hint">Dispenser is empty</span>
+            </div>
+          </div>
+
+          <div class="zone crystal-zone">
+            <div class="zone-title">
+              <span>Crystal Ball (Remaining Frequency Map)</span>
+              <span style="color: var(--accent-amber);">Highlighted = min_char</span>
+            </div>
+            <div id="freqContainer" class="freq-grid"></div>
+          </div>
+        </div>
+
+        <!-- Drying Rack -->
+        <div class="zone">
+          <div class="zone-title">
+            <span>Drying Rack (Printed Paper Result)</span>
+            <span id="paperLength">Length: 0</span>
+          </div>
+          <div id="paperContainer" class="plate-row">
+            <span class="empty-hint">Nothing printed yet</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // --- Global Execution State ---
+    let inputString = "bdda";
+    let isRunning = false;
+    let isPaused = false;
+    let currentRunId = 0;
+
+    // --- DOM Elements ---
+    const stringInput = document.getElementById("stringInput");
+    const applyBtn = document.getElementById("applyBtn");
+    const randomBtn = document.getElementById("randomBtn");
+    const startBtn = document.getElementById("startBtn");
+    const pauseBtn = document.getElementById("pauseBtn");
+    const resetBtn = document.getElementById("resetBtn");
+    const speedSlider = document.getElementById("speedSlider");
+    const speedValue = document.getElementById("speedValue");
+
+    const variablesDisplay = document.getElementById("variablesDisplay");
+    const teacherText = document.getElementById("teacherText");
+    const beltContainer = document.getElementById("beltContainer");
+    const beltStatus = document.getElementById("beltStatus");
+    const stackContainer = document.getElementById("stackContainer");
+    const freqContainer = document.getElementById("freqContainer");
+    const paperContainer = document.getElementById("paperContainer");
+    const paperLength = document.getElementById("paperLength");
+
+    // --- Event Listeners ---
+    speedSlider.addEventListener("input", () => {
+      speedValue.textContent = `${speedSlider.value} ms`;
+    });
+
+    applyBtn.addEventListener("click", () => {
+      const cleaned = stringInput.value.toLowerCase().replace(/[^a-z]/g, "");
+      if (!cleaned) {
+        alert("Please enter at least one lowercase English letter (a-z).");
+        return;
+      }
+      inputString = cleaned;
+      stringInput.value = cleaned;
+      resetVisualization();
+    });
+
+    randomBtn.addEventListener("click", () => {
+      const presets = ["bdda", "bac", "zza", "bydizfve", "vzhofnpo", "cabda"];
+      const usePreset = Math.random() < 0.4;
+      if (usePreset) {
+        inputString = presets[Math.floor(Math.random() * presets.length)];
+      } else {
+        const len = Math.floor(Math.random() * 6) + 5; // 5 to 10 chars
+        const alphabet = "abcdefghij";
+        let str = "";
+        for (let i = 0; i < len; i++) {
+          str += alphabet[Math.floor(Math.random() * alphabet.length)];
+        }
+        inputString = str;
+      }
+      stringInput.value = inputString;
+      resetVisualization();
+    });
+
+    startBtn.addEventListener("click", () => {
+      if (isRunning) return;
+      currentRunId++;
+      isRunning = true;
+      isPaused = false;
+      lockControls(true);
+      runAlgorithm(currentRunId);
+    });
+
+    pauseBtn.addEventListener("click", () => {
+      if (!isRunning) return;
+      isPaused = !isPaused;
+      pauseBtn.textContent = isPaused ? "Resume" : "Pause";
+    });
+
+    resetBtn.addEventListener("click", () => {
+      resetVisualization();
+    });
+
+    // --- Async Sleep with Pause & RunId Safety ---
+    async function sleep(runId) {
+      while (isPaused && isRunning && currentRunId === runId) {
+        await new Promise((resolve) => setTimeout(resolve, 100));
+      }
+      if (!isRunning || currentRunId !== runId) return;
+      const delay = parseInt(speedSlider.value, 10);
+      await new Promise((resolve) => setTimeout(resolve, delay));
+      while (isPaused && isRunning && currentRunId === runId) {
+        await new Promise((resolve) => setTimeout(resolve, 100));
+      }
+    }
+
+    function lockControls(locked) {
+      stringInput.disabled = locked;
+      applyBtn.disabled = locked;
+      randomBtn.disabled = locked;
+      startBtn.disabled = locked;
+      pauseBtn.disabled = !locked;
+      if (!locked) {
+        pauseBtn.textContent = "Pause";
+      }
+    }
+
+    // --- Rendering Helpers ---
+    function renderBelt(s, currentIndex) {
+      beltContainer.innerHTML = "";
+      for (let i = 0; i < s.length; i++) {
+        const div = document.createElement("div");
+        div.className = "plate";
+        div.textContent = s[i];
+        if (i < currentIndex) div.classList.add("processed");
+        else if (i === currentIndex) div.classList.add("active");
+        beltContainer.appendChild(div);
+      }
+      if (currentIndex < 0) {
+        beltStatus.textContent = `${s.length} plates waiting`;
+      } else if (currentIndex >= s.length) {
+        beltStatus.textContent = "Belt empty!";
+      } else {
+        beltStatus.textContent = `Processing index ${currentIndex} ('${s[currentIndex]}')`;
+      }
+    }
+
+    function renderStack(stack, popping = false) {
+      stackContainer.innerHTML = "";
+      if (stack.length === 0) {
+        stackContainer.innerHTML = `<span class="empty-hint">Dispenser is empty</span>`;
+        return;
+      }
+      stack.forEach((ch, idx) => {
+        const div = document.createElement("div");
+        div.className = "stack-item";
+        div.textContent = ch;
+        if (idx === stack.length - 1) {
+          div.classList.add(popping ? "popping" : "top-plate");
+        }
+        stackContainer.appendChild(div);
+      });
+    }
+
+    function renderFreq(freq, minCharCode) {
+      freqContainer.innerHTML = "";
+      // Show only letters that exist in inputString (plus minChar if in range) to keep UI clean
+      const activeLetters = new Set(inputString.split(""));
+      const sortedLetters = Array.from(activeLetters).sort();
+
+      sortedLetters.forEach((ch) => {
+        const code = ch.charCodeAt(0) - 97;
+        const count = freq[code];
+        const cell = document.createElement("div");
+        cell.className = "freq-cell";
+        if (count === 0) cell.classList.add("zero");
+        if (code === minCharCode && count > 0) cell.classList.add("min-target");
+
+        cell.innerHTML = `
+          <div class="f-char">'${ch}'</div>
+          <div class="f-count">${count}</div>
+        `;
+        freqContainer.appendChild(cell);
+      });
+    }
+
+    function renderPaper(paper) {
+      paperContainer.innerHTML = "";
+      paperLength.textContent = `Length: ${paper.length}`;
+      if (paper.length === 0) {
+        paperContainer.innerHTML = `<span class="empty-hint">Nothing printed yet</span>`;
+        return;
+      }
+      paper.forEach((ch) => {
+        const div = document.createElement("div");
+        div.className = "plate paper-plate";
+        div.textContent = ch;
+        paperContainer.appendChild(div);
+      });
+    }
+
+    function updateBlackboard(varsStr, explanation) {
+      variablesDisplay.textContent = varsStr;
+      teacherText.textContent = explanation;
+    }
+
+    function resetVisualization() {
+      currentRunId++;
+      isRunning = false;
+      isPaused = false;
+      lockControls(false);
+
+      const initialFreq = new Array(26).fill(0);
+      for (const ch of inputString) {
+        initialFreq[ch.charCodeAt(0) - 97]++;
+      }
+      let minCode = 0;
+      while (minCode < 26 && initialFreq[minCode] === 0) minCode++;
+
+      renderBelt(inputString, -1);
+      renderStack([]);
+      renderFreq(initialFreq, minCode);
+      renderPaper([]);
+      updateBlackboard(
+        `i = - | char = - | min_char = '${minCode < 26 ? String.fromCharCode(97 + minCode) : "none"}' | stack.top() = empty | paper = ""`,
+        `Ready! Conveyor belt loaded with "${inputString}". Click "Start Learning!" to begin.`
+      );
+    }
+
+    // --- The Actual O(N) Algorithm Woven with Async UI Updates ---
+    async function runAlgorithm(runId) {
+      const s = inputString;
+      const freq = new Array(26).fill(0);
+      for (let i = 0; i < s.length; i++) {
+        freq[s.charCodeAt(i) - 97]++;
+      }
+
+      const stack = [];
+      const paper = [];
+      let minCode = 0;
+
+      while (minCode < 26 && freq[minCode] === 0) {
+        minCode++;
+      }
+
+      renderBelt(s, -1);
+      renderStack(stack);
+      renderFreq(freq, minCode);
+      renderPaper(paper);
+      updateBlackboard(
+        `i = - | min_char = '${String.fromCharCode(97 + minCode)}' | stack = [] | paper = ""`,
+        `First, our Crystal Ball scans the belt. The smallest letter waiting on the belt is '${String.fromCharCode(97 + minCode)}'.`
+      );
+
+      await sleep(runId);
+      if (!isRunning || currentRunId !== runId) return;
+
+      for (let i = 0; i < s.length; i++) {
+        const ch = s[i];
+        const code = ch.charCodeAt(0) - 97;
+
+        // 1. Push plate from conveyor belt onto stack
+        stack.push(ch);
+        freq[code]--;
+
+        // Advance min_char pointer if we exhausted the current smallest letter
+        while (minCode < 26 && freq[minCode] === 0) {
+          minCode++;
+        }
+
+        const minCharDisplay = minCode < 26 ? `'${String.fromCharCode(97 + minCode)}'` : "NONE (belt empty)";
+
+        renderBelt(s, i);
+        renderStack(stack);
+        renderFreq(freq, minCode);
+        updateBlackboard(
+          `i = ${i} | char = '${ch}' | min_char = ${minCharDisplay} | stack.top() = '${stack[stack.length - 1]}' | paper = "${paper.join("")}"`,
+          `Took plate '${ch}' off the conveyor belt and pushed it onto the stack. Next smallest letter still on the belt: ${minCharDisplay}.`
+        );
+
+        await sleep(runId);
+        if (!isRunning || currentRunId !== runId) return;
+
+        // 2. Golden Greedy Rule: Pop while stack.top() <= min_char
+        while (stack.length > 0 && (minCode === 26 || (stack[stack.length - 1].charCodeAt(0) - 97) <= minCode)) {
+          const topChar = stack[stack.length - 1];
+          const reason =
+            minCode === 26
+              ? `The conveyor belt is empty! Pop '${topChar}' to the drying rack.`
+              : `Top of stack '${topChar}' is <= min_char ${minCharDisplay}. Nothing smaller is coming—pop '${topChar}' to the drying rack!`;
+
+          renderStack(stack, true);
+          updateBlackboard(
+            `i = ${i} | char = '${ch}' | min_char = ${minCharDisplay} | stack.top() = '${topChar}' | paper = "${paper.join("")}"`,
+            reason
+          );
+
+          await sleep(runId);
+          if (!isRunning || currentRunId !== runId) return;
+
+          paper.push(stack.pop());
+          renderStack(stack);
+          renderPaper(paper);
+
+          await sleep(runId);
+          if (!isRunning || currentRunId !== runId) return;
+        }
+
+        // Explain why we are waiting if stack is non-empty and belt still has smaller chars
+        if (stack.length > 0 && minCode < 26) {
+          const topChar = stack[stack.length - 1];
+          updateBlackboard(
+            `i = ${i} | char = '${ch}' | min_char = ${minCharDisplay} | stack.top() = '${topChar}' | paper = "${paper.join("")}"`,
+            `Hold on! Top of stack '${topChar}' is greater than ${minCharDisplay}, which is still coming down the belt. Wait!`
+          );
+          await sleep(runId);
+          if (!isRunning || currentRunId !== runId) return;
+        }
+      }
+
+      // 3. Empty any remaining plates from stack
+      renderBelt(s, s.length);
+      while (stack.length > 0) {
+        const topChar = stack[stack.length - 1];
+        renderStack(stack, true);
+        updateBlackboard(
+          `i = done | min_char = NONE | stack.top() = '${topChar}' | paper = "${paper.join("")}"`,
+          `Conveyor belt is empty. Popping remaining plate '${topChar}' from the stack onto the drying rack.`
+        );
+        await sleep(runId);
+        if (!isRunning || currentRunId !== runId) return;
+
+        paper.push(stack.pop());
+        renderStack(stack);
+        renderPaper(paper);
+      }
+
+      // Done!
+      updateBlackboard(
+        `DONE! | Final Result = "${paper.join("")}" | Time: O(N + 26)`,
+        `Finished! The lexicographically smallest string the robot can print is "${paper.join("")}".`
+      );
+      isRunning = false;
+      lockControls(false);
+    }
+
+    // Initialize on page load
+    resetVisualization();
+  </script>
+</body>
+</html>
